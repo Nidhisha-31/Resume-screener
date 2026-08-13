@@ -1,0 +1,192 @@
+
+
+
+AI Based Resume Screening And Job Matching System With Integrated Skill Gap Analysis”
+
+
+
+How to Explain the Screen
+Start with the Sidebar
+
+“On the left, we have navigation options: Recruiter Dashboard and Candidate Portal. This lets recruiters switch between managing jobs and viewing candidate resumes.”
+
+Job Posting Form
+
+“At the top of the dashboard, recruiters can add new job postings. They enter the job title and required skills, then click ‘+ Add Job.’ These postings are stored in the database.”
+
+Job Listings
+
+“Below, you see the jobs already added. Each job is displayed as a card with its title and associated skills. For example, here we have ‘Software Developer’ with JavaScript, React, Node.js, and ‘Data Scientist’ with Python, R, SQL.”
+
+Purpose
+
+“This dashboard gives recruiters a clear overview of the roles they’re hiring for and the skills required. When candidates upload resumes, the system matches their skills against these postings.”
+
+
+Here’s how you can explain that Candidate Portal screen clearly during your demo:
+
+Step‑by‑Step Explanation
+Target Job Posting Dropdown
+
+“At the top, recruiters or candidates can select the job role they want to compare resumes against. Here, the target job is ‘Software Developer.’”
+
+Resume Upload Section
+
+“Candidates can upload their resume files or paste raw text directly. Once uploaded, the system confirms with a success message.”
+
+Resume Preview
+
+“The resume content is displayed in a preview panel, showing details like name, contact info, summary, skills, and experience. This ensures the candidate can verify what was extracted.”
+
+NLP Skill Matching
+
+“When we run NLP skill matching, the system compares the candidate’s skills with the job requirements. For example, the resume shows Python, R, SQL, but the job requires JavaScript, React, and Node.js.”
+
+Matched vs Missing Skills
+
+“The dashboard highlights which skills match and which are missing. This makes it easy to see gaps instantly.”
+
+Recommendations
+
+“The system suggests relevant courses and certifications, like Udemy’s JavaScript Bootcamp or FreeCodeCamp’s React Basics, to help the candidate improve.”
+
+Match Score & Feedback
+
+“Finally, a progress bar shows the overall match percentage. In this case, it’s very low, marked as ‘Needs Improvement.’ This gives candidates clear, actionable feedback.”
+
+
+Natural Language Processing (NLP) is a branch of Artificial Intelligence that focuses on enabling computers to understand, interpret, and generate human language.
+
+
+Why did you use Natural Language Processing (NLP) in your project? 
+Resumes are usually written in free text — everyone writes them differently. Computers can’t really “understand” this text the way humans do.
+
+Without NLP: The computer just sees resumes as plain text, like a long string of words, with no idea what is a skill, what is education, or what is experience.
+
+With NLP: The system can read the resume, pick out important details (like “Python” as a skill, “B.Tech” as education, “Software Engineer” as job title), and organize them neatly.
+
+Once the resume is structured, the computer can easily compare it with job postings to check if the candidate matches the requirements.
+
+👉 In short: NLP acts like a translator — it helps the computer turn messy resume text into clear, usable information for job matching.
+
+
+what is react.js
+React.js is a popular JavaScript library used to build interactive user interfaces, especially single‑page applications. It lets developers create reusable components that update efficiently when data changes. 
+
+Single‑Page Applications (SPA): Enables smooth navigation without reloading the entire page.
+
+Q4. How does your system calculate the match score between a resume and a job description?  
+A4. The system uses TF‑IDF vectorization to represent text numerically and applies cosine similarity to measure how closely a candidate’s skills align with job requirements. The output is a percentage match score.
+
+
+What challenges did you face during implementation?  
+A6.
+
+Integrating Flask backend with React frontend.
+
+Handling different resume formats (PDF, DOCX, TXT).
+
+Designing efficient NLP pipelines for skill extraction.
+
+Ensuring accurate similarity scoring across varied job descriptions.
+
+
+Why Flask?
+Lightweight Backend: Flask is simple yet powerful for building APIs and handling requests.
+
+Python Integration: Since NLP libraries (spaCy, scikit‑learn, NLTK) are in Python, Flask makes it easy to connect them with the web app.
+
+Flexible Database Support: Works well with MySQL/SQLite for storing resumes, job postings, and results.
+
+Quick Development: Flask is minimal, so you can focus on your project logic instead of heavy configurations.
+
+
+What is Flask?
+Flask is a lightweight web framework used to build web applications.
+
+It helps you create websites or web APIs quickly without needing heavy setup.
+
+Think of it as a “toolbox” in Python that lets you connect your code to the web.
+
+What is an API?
+API stands for Application Programming Interface.
+
+Computers and applications don’t talk to each other in human language — they need a set of rules.
+
+An API is like a messenger or bridge that allows two different software systems to communicate.
+
+
+
+Step‑by‑step in simple words:
+
+Frontend (React.js):  
+This is the part people use.
+
+Candidates upload their resumes.
+
+Recruiters see results on a dashboard.
+
+Backend (Flask in Python):  
+This is the “brain.”
+
+It takes the resume, extracts text, finds skills using NLP, and compares them with job requirements.
+
+It then prepares a report with match scores.
+
+Database & Output (MySQL + Reports):  
+This is the “memory.”
+
+Stores resumes and job postings.
+
+Generates PDF reports recruiters can download.
+delete from resumes where job_id=5;
+
+
+
+
+----------------------------------------------------------------------------Table 1: Jobs
+This table stores all the job postings recruiters create.
+Columns might include:
+
+job_id → Unique ID for each job.
+
+title → Job title (e.g., Software Developer).
+
+description → Full job description text.
+
+skills_required → Keywords like C, DBMS, Python.
+
+posted_by → Recruiter’s name or ID.
+
+date_posted → When the job was added.
+
+👉 Role: Acts like a “job board” inside your database. Every job posting is saved here for comparison with resumes.
+
+🔹 Table 2: Resumes
+This table stores candidate resumes after upload and processing.
+Columns might include:
+
+resume_id → Unique ID for each resume.
+
+candidate_name → Name of the applicant.
+
+email → Candidate’s email.
+
+skills_extracted → Skills pulled out by NLP (e.g., C, DBMS).
+
+education → Candidate’s degree info.
+
+experience → Work history.
+
+uploaded_on → Date of upload.
+
+👉 Role: Acts like a “candidate database.” Every resume is stored here so the backend can analyze and compare it with jobs.
+
+🔹 How They Work Together
+Recruiter posts a job → goes into Jobs table.
+
+Candidate uploads a resume → goes into Resumes table.
+
+Backend compares skills_extracted (from Resumes) with skills_required (from Jobs).
+
+Match score is calculated and stored or shown in reports.

@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <!-- Viewport: Essential for mobile scaling -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Modern Responsive Page</title>
+    <style>
+        /* 1. Fluid Grid Fundamentals & Box Sizing */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: system-ui, -apple-system, sans-serif;
+            line-height: 1.6; /* Readable text */
+            color: #333;
+            background-color: #f4f4f4;
+            font-size: 1rem; /* Scalable units */
+        }
+
+        /* 2. Accessible & Semantic Container */
+        .container {
+            width: 90%; /* Fluid width */
+            max-width: 1100px; /* Max width for large screens */
+            margin: auto;
+            padding: 20px;
+        }
+
+        header {
+            background: #2c3e50;
+            color: white;
+            padding: 2rem 0;
+            text-align: center;
+        }
+
+        /* 3. Flexible Images */
+        .hero-img {
+            max-width: 100%;
+            height: auto; /* Maintains aspect ratio */
+            display: block;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+
+        /* 4. Touch Targets (Buttons & Links) */
+        .btn {
+            display: inline-block;
+            background: #3498db;
+            color: #fff;
+            padding: 12px 24px; /* Large enough to tap easily */
+            text-decoration: none;
+            border-radius: 5px;
+            min-width: 44px; /* Minimum touch target size */
+            min-height: 44px;
+            text-align: center;
+        }
+
+        /* 5. Fluid Layout using CSS Grid */
+        .grid {
+            display: grid;
+            grid-template-columns: 1fr; /* Mobile: Single column */
+            gap: 20px;
+        }
+
+        /* 6. Media Queries (Breakpoints) */
+        @media (min-width: 768px) {
+            /* Tablet/Desktop: Multi-column */
+            .grid {
+                grid-template-columns: repeat(3, 1fr);
+            }
+            
+            body {
+                font-size: 1.1rem; /* Slightly larger text for bigger screens */
+            }
+        }
+
+        /* Optimize for Performance: System fonts & simple CSS */
+        footer {
+            text-align: center;
+            padding: 3rem 0;
+            font-size: 0.9rem;
+            color: #777;
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="container">
+            <h1>Responsive Design Pro</h1>
+            <p>Built with fluidity and accessibility in mind.</p>
+        </div>
+    </header>
+
+    <main class="container">
+        <!-- Semantic Section -->
+        <section>
+            <h2>Performance & Fluidity</h2>
+            <img src="https://via.placeholder.com/1200x500" alt="A descriptive alt text for accessibility" class="hero-img" loading="lazy">
+            <p>This image is flexible. Resize the browser and watch it scale without overflowing its container.</p>
+        </section>
+
+        <hr style="margin: 2rem 0;">
+
+        <!-- Grid Layout -->
+        <div class="grid">
+            <article style="background: white; padding: 1.5rem; border-radius: 8px;">
+                <h3>Touch Targets</h3>
+                <p>Buttons below are sized for human fingers, not just mouse pointers.</p>
+                <a href="#" class="btn">Click Me</a>
+            </article>
+
+            <article style="background: white; padding: 1.5rem; border-radius: 8px;">
+                <h3>Semantic HTML</h3>
+                <p>Using &lt;article&gt;, &lt;main&gt;, and &lt;section&gt; helps screen readers navigate.</p>
+            </article>
+
+            <article style="background: white; padding: 1.5rem; border-radius: 8px;">
+                <h3>Readable Text</h3>
+                <p>The line-height and contrast are optimized for long-form reading and zoom-ability.</p>
+            </article>
+        </div>
+    </main>
+
+    <footer>
+        <p>&copy; 2026 Responsive Web Guide</p>
+    </footer>
+
+</body>
+</html>

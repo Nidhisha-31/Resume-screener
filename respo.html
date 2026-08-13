@@ -1,0 +1,370 @@
+Question:JavaScript Basic: implement variables,function,loop and object.
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>JavaScript Dashboard</title>
+
+<style>
+
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+font-family:Arial,sans-serif;
+}
+
+body{
+background:#0f172a;
+padding:20px;
+color:white;
+}
+
+.dashboard{
+width:100%;
+background:#1e293b;
+padding:25px;
+border-radius:18px;
+}
+
+.top{
+display:flex;
+justify-content:space-between;
+align-items:center;
+flex-wrap:wrap;
+gap:20px;
+background:#2563eb;
+padding:20px;
+border-radius:15px;
+margin-bottom:25px;
+}
+
+.top h1{
+font-size:34px;
+}
+
+.top p{
+color:#dbeafe;
+margin-top:5px;
+}
+
+button{
+padding:12px 24px;
+border:none;
+border-radius:8px;
+background:white;
+color:#2563eb;
+font-weight:bold;
+cursor:pointer;
+}
+
+.grid{
+display:grid;
+grid-template-columns:repeat(auto-fit,minmax(280px,1fr));
+gap:20px;
+}
+
+.card{
+padding:20px;
+border-radius:15px;
+background:#334155;
+}
+
+.card h2{
+margin-bottom:15px;
+font-size:22px;
+color:#93c5fd;
+}
+
+.item{
+background:#475569;
+padding:10px;
+margin-bottom:10px;
+border-radius:8px;
+}
+
+.progress-box{
+height:18px;
+background:#64748b;
+border-radius:20px;
+overflow:hidden;
+margin-top:15px;
+}
+
+.progress{
+height:100%;
+width:0;
+background:#22c55e;
+text-align:center;
+font-size:12px;
+line-height:18px;
+font-weight:bold;
+}
+
+.output{
+background:#475569;
+padding:15px;
+border-radius:10px;
+text-align:center;
+font-weight:bold;
+font-size:18px;
+}
+
+.footer{
+text-align:center;
+margin-top:25px;
+color:#cbd5e1;
+}
+
+@media(max-width:700px){
+
+.top{
+text-align:center;
+justify-content:center;
+}
+
+.top h1{
+font-size:28px;
+}
+
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="dashboard">
+
+<div class="top">
+
+<div>
+
+<h1>JavaScript Dashboard</h1>
+
+<p>
+Variables • Objects • Functions • Loops • Classes
+</p>
+
+</div>
+
+<button onclick="loadData()">
+Launch Dashboard
+</button>
+
+</div>
+
+<div class="grid">
+
+<div class="card">
+
+<h2>Student Profile</h2>
+
+<div class="item">
+<strong>Name :</strong>
+<span id="name"></span>
+</div>
+
+<div class="item">
+<strong>Course :</strong>
+<span id="course"></span>
+</div>
+
+<div class="item">
+<strong>College :</strong>
+<span id="college"></span>
+</div>
+
+<div class="item">
+<strong>Marks :</strong>
+<span id="marks"></span>%
+</div>
+
+<div class="progress-box">
+
+<div class="progress" id="bar">
+0%
+</div>
+
+</div>
+
+</div>
+
+<div class="card">
+
+<h2>Loop Example</h2>
+
+<div id="loop"></div>
+
+</div>
+
+<div class="card">
+
+<h2>Subjects Array</h2>
+
+<div id="subjects"></div>
+
+</div>
+
+<div class="card">
+
+<h2>Class Output</h2>
+
+<div class="output" id="classData">
+Waiting...
+</div>
+
+</div>
+
+<div class="card">
+
+<h2>Average Marks</h2>
+
+<div class="output" id="average">
+Average : 0
+</div>
+
+</div>
+
+<div class="card">
+
+<h2>Result Status</h2>
+
+<div class="output" id="result">
+Loading...
+</div>
+
+</div>
+
+</div>
+
+<div class="footer">
+
+Designed using HTML, CSS & JavaScript
+
+</div>
+
+</div>
+
+<script>
+
+const student={
+
+name:"SUCHI HM",
+course:"MCA",
+college:"JSS Academy of Technical Education",
+
+marks:[92,88,90,94],
+
+subjects:[
+"Web Technology",
+"Python Programming",
+"Cloud Computing",
+"Data Analytics"
+]
+
+};
+
+class Student{
+
+constructor(name,course){
+
+this.name=name;
+this.course=course;
+
+}
+
+details(){
+
+return this.name+" | "+this.course;
+
+}
+
+}
+
+const s=new Student(
+student.name,
+student.course
+);
+
+function average(arr){
+
+let total=0;
+
+for(let i=0;i<arr.length;i++){
+
+total+=arr[i];
+
+}
+
+return (total/arr.length).toFixed(2);
+
+}
+
+function loadData(){
+
+document.getElementById("name").innerHTML=
+student.name;
+
+document.getElementById("course").innerHTML=
+student.course;
+
+document.getElementById("college").innerHTML=
+student.college;
+
+document.getElementById("marks").innerHTML=
+average(student.marks);
+
+document.getElementById("bar").style.width=
+average(student.marks)+"%";
+
+document.getElementById("bar").innerHTML=
+average(student.marks)+"%";
+
+let loopData="";
+
+for(let i=1;i<=5;i++){
+
+loopData+=
+"<div class='item'>Loop Iteration : "+i+"</div>";
+
+}
+
+document.getElementById("loop").innerHTML=
+loopData;
+
+let subjectData="";
+
+for(let i=0;i<student.subjects.length;i++){
+
+subjectData+=
+"<div class='item'>"+
+student.subjects[i]+
+" : "+
+student.marks[i]+
+"%</div>";
+
+}
+
+document.getElementById("subjects").innerHTML=
+subjectData;
+
+document.getElementById("classData").innerHTML=
+s.details();
+
+document.getElementById("average").innerHTML=
+"Average Marks : "+
+average(student.marks)+"%";
+
+document.getElementById("result").innerHTML=
+average(student.marks)>=90 ?
+"Outstanding Performance ⭐" :
+"Good Performance 👍";
+
+}
+
+</script>
+
+</body>
+</html>

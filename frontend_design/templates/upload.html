@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>AegisMatch | Upload Resume</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  <style>
+    .drop-zone {
+      border: 2px dashed purple;
+      border-radius: 8px;
+      padding: 30px;
+      text-align: center;
+      color: #555;
+      cursor: pointer;
+    }
+    .drop-zone.dragover {
+      background-color: #f0e6ff;
+    }
+  </style>
+</head>
+<body>
+  <!-- Sidebar -->
+  <div class="sidebar">
+  <h2>AegisMatch</h2>
+    
+    <a href="{{ url_for('dashboard') }}">Recruiter Dashboard</a>
+    <a href="{{ url_for('candidate') }}">Candidate Portal</a>
+  </div>
+
+  <!-- Main Content -->
+  <div class="main">
+    <div class="topbar">
+      <h2>Upload Resume</h2>
+    </div>
+
+    <div class="card">
+      <h3>Upload Your Resume</h3>
+      <p>Select a file to upload and analyze.</p>
+
+      <!-- ✅ Functional Form -->
+      <form action="{{ url_for('upload') }}" method="POST" enctype="multipart/form-data">
+        <div class="drop-zone" id="drop-zone">
+          <p>Drag & Drop Resume here</p>
+          <p>or click to browse</p>
+          <input type="file" name="resume-file" id="resume-file" hidden required>
+        </div>
+        <div class="actions">
+          <button type="submit">Submit Resume</button>
+        </div>
+      </form>
+
+      <!-- ✅ Success/Error Message -->
+      {% if filename %}
+        <div class="message success">
+          <p>✅ {{ filename }} uploaded successfully!</p>
+        </div>
+      {% elif error %}
+        <div class="message error">
+          <p>⚠️ {{ error }}</p>
+        </div>
+      {% endif %}
+    </div>
+  </div>
+
+  <script>
+    const dropZone = document.getElementById('drop-zone');
+    const fileInput = document.getElementById('resume-file');
+
+    dropZone.addEventListener('click', () => fileInput.click());
+
+    dropZone.addEventListener('dragover', (e) => {
+      e.preventDefault();
+      dropZone.classList.add('dragover');
+    });
+
+    dropZone.addEventListener('dragleave', () => {
+      dropZone.classList.remove('dragover');
+    });
+
+    dropZone.addEventListener('drop', (e) => {
+      e.preventDefault();
+      dropZone.classList.remove('dragover');
+      if (e.dataTransfer.files.length) {
+        fileInput.files = e.dataTransfer.files;
+      }
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>AegisMatch | Recruiter Dashboard</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  <style>
+    body { background-color: #121212; color: #fff; font-family: 'Segoe UI', sans-serif; margin:0; }
+    .sidebar { width: 220px; background: #1e1e2f; height: 100vh; float: left; padding: 20px; }
+    .sidebar h2 { color: #4cafef; }
+    .sidebar a { display: block; color: #ccc; padding: 10px; text-decoration: none; margin-bottom: 8px; border-radius: 4px; }
+    .sidebar a.active, .sidebar a:hover { background: #2a2a3d; color: #fff; }
+    .main { margin-left: 240px; padding: 30px; }
+    .topbar { display:flex; justify-content:space-between; align-items:center; margin-bottom:20px; }
+    .topbar h2 { color:#4cafef; }
+    .toggle { background:#2a2a3d; padding:8px 12px; border-radius:6px; cursor:pointer; }
+
+    .card { background:#1e1e2f; padding:20px; border-radius:12px; box-shadow:0 4px 12px rgba(0,0,0,0.4); margin-bottom:20px; }
+    .card h3 { margin-bottom:15px; color:#4cafef; }
+
+    .job-form input { width:100%; padding:10px; border-radius:6px; border:1px solid #4cafef; background:#2c2c3e; color:#fff; margin-bottom:12px; }
+    .job-form input:focus { outline:none; border-color:#1abc9c; box-shadow:0 0 8px #1abc9c; }
+    .job-form .btn { background:linear-gradient(135deg,#1abc9c,#16a085); color:#fff; border:none; padding:10px 20px; border-radius:8px; cursor:pointer; font-weight:bold; }
+    .job-form .btn:hover { transform:scale(1.05); }
+
+    ul { list-style:none; padding:0; }
+    li { background:linear-gradient(135deg,#4cafef,#6a5acd); margin-bottom:10px; padding:12px; border-radius:8px; color:#fff; font-weight:500; }
+  </style>
+</head>
+<body>
+  <!-- Sidebar -->
+  <div class="sidebar">
+    <h2>AegisMatch</h2>
+    <a href="{{ url_for('dashboard') }}" class="active">Recruiter Dashboard</a>
+    <a href="{{ url_for('candidate') }}">Candidate Portal</a>
+  </div>
+
+  <!-- Main Content -->
+  <div class="main">
+    <div class="topbar">
+      <h2>Recruiter Dashboard</h2>
+      <div class="toggle">Bias Reduction Mode</div>
+    </div>
+
+    <section class="card">
+      <h3>Job Postings</h3>
+      
+      <!-- Add Job Form -->
+      <form action="{{ url_for('add_job') }}" method="POST" class="job-form">
+        <input type="text" name="job_title" placeholder="Job Title" required>
+        <input type="text" name="skills" placeholder="Required Skills (comma separated)" required>
+        <button type="submit" class="btn">➕ Add Job</button>
+      </form>
+      
+      <!-- Display Job List -->
+      <ul>
+        {% for job in job_postings %}
+          <li>{{ job.title }} — {{ job.skills }}</li>
+        {% endfor %}
+      </ul>
+    </section>
+  </div>
+</body>
+</html>

@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Nidhisha Responsive Site</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', Arial, sans-serif;
+      margin: 0;
+      padding: 0;
+      line-height: 1.6;
+    }
+
+    header {
+      background: #4CAF50;
+      color: white;
+      text-align: center;
+      padding: 1rem;
+    }
+
+    .menu-toggle {
+      display: none;
+      background: #333;
+      color: white;
+      padding: 1rem;
+      cursor: pointer;
+      text-align: center;
+    }
+
+    nav {
+      background: #333;
+      display: flex;
+      flex-direction: column;
+    }
+
+    nav a {
+      color: white;
+      padding: 1rem;
+      text-decoration: none;
+      text-align: center;
+    }
+
+
+    nav a:hover {
+      background: #575757;
+    }
+
+    .hero {
+      background: url("https://via.placeholder.com/1200x400") no-repeat center center/cover;
+      color: black;
+      text-align: center;
+      padding: 4rem 1rem;
+    }
+
+    .hero h1 {
+      font-size: 2rem;
+      animation: fadeIn 2s ease-in-out;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    .container {
+      display: flex;
+      flex-wrap: wrap;
+      padding: 1rem;
+    }
+
+    .card {
+      flex: 1 1 300px;
+      margin: 10px;
+      padding: 20px;
+      background: #f4f4f4;
+      border: 1px solid #ddd;
+      border-radius: 8px;
+      transition: transform 0.3s ease;
+    }
+
+    .card:hover {
+      transform: scale(1.05);
+    }
+
+    .card img {
+      max-width: 100%;
+      height: auto;
+      border-radius: 4px;
+    }
+
+    footer {
+      background: #333;
+      color: white;
+      text-align: center;
+      padding: 1rem;
+    }
+
+    /* Tablet breakpoint */
+    @media (min-width: 600px) {
+      nav {
+        flex-direction: row;
+        justify-content: space-around;
+      }
+      .menu-toggle {
+        display: none;
+      }
+      .hero h1 {
+        font-size: 2.5rem;
+      }
+    }
+
+    /* Mobile menu toggle */
+    @media (max-width: 599px) {
+      nav {
+        display: none;
+        flex-direction: column;
+      }
+      nav.active {
+        display: flex;
+      }
+      .menu-toggle {
+        display: block;
+      }
+    }
+
+    /* Desktop breakpoint */
+    @media (min-width: 992px) {
+      .container {
+        flex-direction: row;
+      }
+      .hero h1 {
+        font-size: 3rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Nidhisha’s Real-Time Responsive Site</h1>
+  </header>
+
+  <div class="menu-toggle">☰ Menu</div>
+  <nav>
+    <a href="#home">Home</a>
+    <a href="#projects">Projects</a>
+    <a href="#skills">Skills</a>
+    <a href="#contact">Contact</a>
+  </nav>
+
+  <section class="hero" id="home">
+    <h1>Welcome to My Responsive World</h1>
+    <p>Resize the window and interact with elements to see real-time responsiveness.</p>
+  </section>
+
+  <div class="container" id="projects">
+    <div class="card">
+      <h2>Project 1</h2>
+      <p>SQL Normalization with ER diagrams.</p>
+      <img src="C:\Users\NIDHISHA\OneDrive\Pictures\134135591087847343.jpg" alt="SQL Project">
+    </div>
+    <div class="card">
+      <h2>Project 2</h2>
+      <p>Responsive Web Development with JS interactivity.</p>
+      <img src="C:\Users\NIDHISHA\OneDrive\Pictures\134091433017956362.jpg" alt="Web Project">
+    </div>
+    <div class="card">
+      <h2>Project 3</h2>
+      <p>C# Application with database connectivity.</p>
+      <img src="C:\Users\NIDHISHA\OneDrive\Pictures\134145082788033318.jpg" alt="C# Project">
+    </div>
+  </div>
+
+  <section id="skills" class="container">
+    <div class="card">
+      <h2>Skills</h2>
+      <ul>
+        <li>SQL & Database Design</li>
+        <li>Responsive Web Development</li>
+        <li>C/C# Programming</li>
+        <li>Professional Presentation</li>
+      </ul>
+    </div>
+  </section>
+
+  <section id="contact" class="container">
+    <div class="card">
+      <h2>Contact Me</h2>
+      <p>Email: nidhisha@example.com</p>
+      <p>LinkedIn: linkedin.com/in/nidhisha</p>
+    </div>
+  </section>
+
+  <footer>
+    <p>&copy; 2026 Nidhisha | Real-Time Responsive Design</p>
+  </footer>
+
+  <script>
+    // Toggle mobile menu
+    const menuToggle = document.querySelector('.menu-toggle');
+    const nav = document.querySelector('nav');
+
+    menuToggle.addEventListener('click', () => {
+      nav.classList.toggle('active');
+    });
+
+    // Smooth scroll
+    document.querySelectorAll('nav a').forEach(anchor => {
+      anchor.addEventListener('click', function(e) {
+        e.preventDefault();
+        document.querySelector(this.getAttribute('href')).scrollIntoView({
+          behavior: 'smooth'
+        });
+        nav.classList.remove('active'); // close menu after click
+      });
+    });
+
+    // Real-time interaction: update hero text when resizing
+    window.addEventListener('resize', () => {
+      const heroText = document.querySelector('.hero h1');
+      if (window.innerWidth < 600) {
+        heroText.textContent = "Viewing on Mobile";
+      } else if (window.innerWidth < 992) {
+        heroText.textContent = "Viewing on Tablet";
+      } else {
+        heroText.textContent = "Viewing on Desktop";
+      }
+    });
+  </script>
+</body>
+</html>

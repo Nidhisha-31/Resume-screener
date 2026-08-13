@@ -1,0 +1,43 @@
+// Online Java Compiler
+// Use this editor to write, compile and run your Java code online
+
+//to get the input from the user end
+import java.util.Scanner;
+
+class Main {
+    public static void main(String[] args) {
+        Scanner sc=new Scanner(System.in);
+        System.out.println("Enter the number");
+       int first=sc.nextInt();
+       int second=sc.nextInt();
+      int third=sc.nextInt();
+       int fourth=sc.nextInt();
+       
+       System.out.println(first+ "-" +(char)first);
+       System.out.println(second+ "-" +(char)second);
+       System.out.println(third+ "-" +(char)third);
+       System.out.println(fourth+"-"+(char)fourth);
+    }
+}
+
+
+//to find the area and perimeter 
+
+// Online Java Compiler
+// Use this editor to write, compile and run your Java code online
+import java.util.*;
+
+class Main {
+    public static void main(String[] args) {
+        Scanner sc=new Scanner(System.in);
+        System.out.println("Enter the number");
+       int l=sc.nextInt();
+       int b=sc.nextInt();
+      int perimeter=2*(l+b);
+       int area=l*b;
+       
+       
+       System.out.println("The perimeter is" +perimeter);
+        System.out.println("The area is" +area);
+    }
+}

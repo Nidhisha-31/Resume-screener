@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Recruiter Dashboard</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; background: #f9f9f9; }
+        h1 { color: #2c3e50; }
+        h2 { margin-top: 30px; color: #34495e; }
+        table { width: 100%; border-collapse: collapse; margin-bottom: 30px; background: #fff; }
+        th, td { border: 1px solid #ccc; padding: 8px; text-align: left; }
+        th { background-color: #f4f4f4; }
+        .score-bar {
+            height: 20px;
+            background-color: #3498db;
+            text-align: center;
+            color: white;
+            font-size: 12px;
+        }
+        a.download-btn {
+            display: inline-block;
+            padding: 6px 10px;
+            background: #27ae60;
+            color: #fff;
+            text-decoration: none;
+            border-radius: 4px;
+        }
+        a.download-btn:hover {
+            background: #219150;
+        }
+    </style>
+</head>
+<body>
+    <h1>Recruiter Dashboard</h1>
+
+    {% for job in jobs %}
+        <h2>{{ job.title }}</h2>
+        <p><strong>Required Skills:</strong> {{ job.skills }}</p>
+
+        {% if job.resumes %}
+            <table>
+                <tr>
+                    <th>Resume ID</th>
+                    <th>Filename</th>
+                    <th>Uploaded At</th>
+                    <th>Score</th>
+                    <th>Matched Skills</th>
+                    <th>Missing Skills</th>
+                    <th>Recommendations</th>
+                    <th>Download Report</th>
+                </tr>
+                {% for r in job.resumes %}
+                    {% set score, matched, missing, recs, edu, certs, titles = analyze_resume(r.content, job.skills) %}
+                    <tr>
+                        <td>{{ r.id }}</td>
+                        <td>{{ r.filename }}</td>
+                        <td>{{ r.uploaded_at }}</td>
+                        <td>
+                            <div class="score-bar" style="width: {{ score }}%">
+                                {{ score }}%
+                            </div>
+                        </td>
+                        <td>{{ matched|join(", ") }}</td>
+                        <td>{{ missing|join(", ") }}</td>
+                        <td>{{ recs|join(", ") }}</td>
+                        <td>
+                            <a class="download-btn" href="{{ url_for('download_report', resume_id=r.id) }}" target="_blank">
+                                Download Report
+                            </a>
+                        </td>
+                    </tr>
+                {% endfor %}
+            </table>
+        {% else %}
+            <p>No resumes uploaded yet for this job.</p>
+        {% endif %}
+    {% endfor %}
+</body>
+</html>

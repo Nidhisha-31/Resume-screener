@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Upload Resume & Job Description</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+  <div class="main">
+    <div class="card">
+      <h2>Upload Resume and Job Description</h2>
+      <form method="POST" action="/upload" enctype="multipart/form-data">
+        <label>Resume:</label>
+        <input type="file" name="resume" required><br><br>
+        <label>Job Description:</label>
+        <input type="file" name="jobdesc" required><br><br>
+        <button type="submit">Upload</button>
+      </form>
+    </div>
+  </div>
+</body>
+</html>

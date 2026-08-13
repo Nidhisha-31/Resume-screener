@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>AegisMatch | Candidate Portal</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  <style>
+    body { background-color: #121212; color: #fff; font-family: Arial, sans-serif; }
+    .sidebar { width: 220px; background: #1e1e2f; height: 100vh; float: left; padding: 20px; }
+    .sidebar h2 { color: #4cafef; }
+    .sidebar a { display: block; color: #ccc; padding: 10px; text-decoration: none; margin-bottom: 8px; border-radius: 4px; }
+    .sidebar a.active, .sidebar a:hover { background: #2a2a3d; color: #fff; }
+    .main { margin-left: 240px; padding: 20px; }
+    .card { background: #1e1e2f; padding: 20px; border-radius: 8px; margin-bottom: 20px; }
+
+    .upload-box { border: 2px dashed #9b59b6; border-radius: 8px; padding: 30px; text-align: center; color: #ccc; cursor: pointer; margin-top: 15px; background: #2c2c3e; }
+    .upload-box.dragover { background-color: #3a3a4f; }
+    #file-name { margin-top: 10px; color: #4cafef; font-weight: bold; }
+
+    textarea { width: 100%; border: 1px solid #9b59b6; border-radius: 6px; padding: 10px; margin-top: 10px; background: #1e1e2f; color: #fff; }
+    textarea:focus { outline: none; border-color: #1abc9c; box-shadow: 0 0 8px #1abc9c; }
+
+    .actions button { margin-right: 10px; padding: 10px 20px; border-radius: 6px; border: none; cursor: pointer; }
+    .actions .submit-btn { background: #1abc9c; color: #fff; }
+    .actions .submit-btn:hover { background: #16a085; }
+    .actions .run-btn { background: #9b59b6; color: #fff; }
+    .actions .run-btn:hover { background: #8e44ad; }
+    .actions .reset-btn { background: #3a3a4f; color: #fff; }
+    .actions .reset-btn:hover { background: #2c2c3e; }
+
+    .candidate pre { white-space: pre-wrap; color:#ccc; background:#2c2c3e; padding:10px; border-radius:6px; max-height:200px; overflow-y:auto; }
+
+    .analysis-output {
+      text-align: center;
+      background: #2c2c3e;
+      padding: 20px;
+      border-radius: 8px;
+      margin-top: 20px;
+      box-shadow: 0 4px 8px rgba(0,0,0,0.4);
+    }
+    .progress-ring {
+      width: 120px;
+      height: 120px;
+      border-radius: 50%;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      margin: 0 auto 15px;
+      position: relative;
+    }
+    .progress-ring span {
+      position: absolute;
+      font-size: 22px;
+      font-weight: bold;
+      color: #fff;
+    }
+    .score-label {
+      font-size: 18px;
+      font-weight: bold;
+      color: #4cafef;
+      margin-top: 10px;
+    }
+    .skills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 10px 0;
+    }
+    .skill-chip {
+      background: linear-gradient(135deg, #4cafef, #6a5acd);
+      color: #fff;
+      padding: 6px 12px;
+      border-radius: 20px;
+      font-size: 14px;
+      transition: transform 0.2s ease;
+    }
+    .skill-chip:hover { transform: scale(1.1); }
+    .skill-chip.missing {
+      background: linear-gradient(135deg, #e74c3c, #c0392b);
+    }
+    .skill-chip.perfect {
+      background: linear-gradient(135deg, #1abc9c, #16a085);
+    }
+  </style>
+</head>
+<body>
+  <div class="sidebar">
+    <h2>AegisMatch</h2>
+    <a href="{{ url_for('dashboard') }}">Recruiter Dashboard</a>
+    <a href="{{ url_for('candidate') }}" class="active">Candidate Portal</a>
+  </div>
+  
+  <div class="main">
+    <div class="topbar">
+      <h2>Candidate Portal</h2>
+    </div>
+
+    <div class="card">
+      <h3>Evaluate Your Resume</h3>
+
+      <form action="{{ url_for('results') }}" method="POST" enctype="multipart/form-data">
+        <label for="job-select">Target Job Posting</label>
+        <select name="job" id="job-select">
+          {% for job in job_postings %}
+            <option value="{{ job.title }}">{{ job.title }}</option>
+          {% endfor %}
+        </select>
+      
+        <div class="upload-box" id="drop-zone">
+          <p>☁️ Drag & Drop Resume here</p>
+          <small>Supports PDF, Word, TXT</small>
+          <input type="file" name="resume-file" id="resume-upload" hidden>
+          <button type="button" onclick="document.getElementById('resume-upload').click()">Browse File</button>
+          <p id="file-name"></p>
+        </div>
+      
+        <hr style="margin:20px 0; border:1px dashed #9b59b6;">
+        <p style="text-align:center; color:#ccc;">OR COPY‑PASTE TEXT</p>
+      
+        <label for="resume-text">Resume Raw Content</label>
+        <textarea name="resume-text" id="resume-text" rows="8"
+          placeholder="Paste full resume text content (Experience, Skills, Education, Roles) here..."></textarea>
+      
+        <div class="actions" style="margin-top:10px;">
+          <button type="submit" class="submit-btn">Submit Resume</button>
+          <button type="submit" class="run-btn">Run NLP Skill Matching</button>
+          <button type="reset" class="reset-btn">Reset Workspace</button>
+        </div>
+      </form>
+
+      {% if filename %}
+        <div class="message success">✅ {{ filename }} uploaded successfully!</div>
+      {% endif %}
+
+      {% if resume_text %}
+        <div class="candidate">
+          <h4>Resume Preview</h4>
+          <pre>{{ resume_text }}</pre>
+        </div>
+      {% endif %}
+
+      {% if results %}
+        {% for job, data in results.items() %}
+          <div class="analysis-output">
+            <h3>{{ job }}</h3>
+            <div class="progress-ring" style="background: conic-gradient(#4cafef {{ data.score }}%, #2c2c3e 0);">
+              <span>{{ data.score }}%</span>
+            </div>
+            <div class="score-label">
+              {% if data.score >= 90 %} 🏆 Perfect Match!
+              {% elif data.score >= 70 %} ⚡ Strong Fit
+              {% elif data.score >= 40 %} ⚠️ Partial Match
+              {% else %} ❌ Needs Improvement
+              {% endif %}
+            </div>
+          </div>
+
+          <div class="analysis">
+            <p><strong>Matched Skills:</strong></p>
+            <div class="skills">
+              {% for skill in data.matched %}
+                <div class="skill-chip">✅ {{ skill }}</div>
+              {% endfor %}
+            </div>
+
+            <p><strong>Missing Skills:</strong></p>
+            <div class="skills">
+              {% if data.missing %}
+                {% for skill in data.missing %}
+                  <div class="skill-chip missing">⚠️ {{ skill }}</div>
+                {% endfor %}
+              {% else %}
+                <div class="skill-chip perfect">🎉 None</div>
+              {% endif %}
+            </div>
+
+            <p><strong>Recommended Courses & Certifications:</strong></p>
+            <div class="skills">
+              {% if data.recommendations %}
+                {% for rec in data.recommendations %}
+                  <div class="skill-chip">📘 {{ rec }}</div>
+                {% endfor %}
+              {% else %}
+                <div class="skill-chip perfect">🎉 No recommendations needed</div>
+              {% endif %}
+            </div>
+          </div>
+        {% endfor %}
+      {% endif %}
+    </div>
+  </div>
+
+  <script>
+    const dropZone = document.getElementById('drop-zone');
+    const fileInput = document.getElementById('resume-upload');
+    const fileNameDisplay = document.getElementById('file-name');
+
+    dropZone.addEventListener('dragover', (e) => {
+      e.preventDefault();
+      dropZone.classList.add('dragover');
+    });
+
+    dropZone.addEventListener('dragleave', () => {
+      dropZone.classList.remove('dragover');
+    });
+
+    dropZone.addEventListener('drop', (e) => {
+      e.preventDefault();
+      dropZone.classList.remove('dragover');
+      if (e.dataTransfer.files.length) {
+        fileInput.files = e.dataTransfer.files;
+        fileNameDisplay.textContent = "Selected: " + e.dataTransfer.files[0].name;
+      }
+    });
+
+    fileInput.addEventListener('change', () => {
+      if (fileInput.files.length) {
+        fileNameDisplay.textContent = "Selected: " + fileInput.files[0].name;
+      }
+    });
+  </script>
+</body>
+</html>

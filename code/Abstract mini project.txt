@@ -1,0 +1,8 @@
+Abstract
+In the modern recruitment landscape, organizations face the dual challenge of processing large volumes of resumes efficiently while ensuring fairness in candidate selection. Traditional keyword-based screening methods are limited, often overlooking qualified applicants and failing to provide meaningful feedback to job seekers. To overcome these limitations, this project proposes an AI-based Resume Screening and Job Matching System with Integrated Skill Gap Analysis.
+
+The system leverages Natural Language Processing (NLP) and machine learning algorithms to automatically parse resumes, extract structured information such as skills, education, and work experience, and match candidate profiles with job descriptions more accurately. Beyond matching, the system performs skill gap analysis by comparing candidate qualifications against job requirements, thereby identifying missing competencies and offering personalized recommendations for improvement.
+
+This dual functionality benefits both recruiters and candidates: recruiters gain efficiency, reduced bias, and improved accuracy in shortlisting, while candidates receive actionable insights into their employability and career development. The prototype implementation employs technologies such as Python, Flask, React.js, MySQL/MongoDB, and NLP libraries (NLTK, SpaCy, Transformers) to demonstrate automated resume parsing, job-role matching, and skill gap identification.
+
+Ultimately, the proposed system aims to transform recruitment into a faster, fairer, and more transparent process, bridging the gap between talent and opportunity while supporting career growth for job seekers.

@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>AegisMatch | Resume Analysis</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  <style>
+    @media (max-width: 768px) {
+      .sidebar { width: 100%; height: auto; position: relative; }
+      .main { margin-left: 0; padding: 15px; }
+      pre { max-height: 300px; overflow-y: auto; font-size: 14px; }
+    }
+    .bias-mode pre { filter: blur(3px); }
+  </style>
+</head>
+<body class="{% if bias_mode %}bias-mode{% endif %}">
+  <div class="sidebar" role="navigation">
+    <h2>AegisMatch</h2>
+    <a href="{{ url_for('dashboard') }}">Recruiter Dashboard</a>
+    <a href="{{ url_for('candidate') }}">Candidate Portal</a>
+  </div>
+
+  <div class="main" role="main">
+    <div class="topbar">
+      <h2>Analysis for {{ filename }}</h2>
+    </div>
+
+    <div class="card">
+      <h3>Job Match Scores</h3>
+      <ul>
+        {% for job, data in results.items() %}
+          <li>
+            <strong>{{ job }}</strong>: {{ data.score|round(2) }}%  
+            <br><strong>Matched Skills:</strong>
+            <div class="skills">
+              {% for skill in data.matched %}
+                <div class="skill-chip">✅ {{ skill }}</div>
+              {% endfor %}
+            </div>
+
+            <strong>Missing Skills:</strong>
+            <div class="skills">
+              {% if data.missing %}
+                {% for skill in data.missing %}
+                  <div class="skill-chip missing">⚠️ {{ skill }}</div>
+                {% endfor %}
+              {% else %}
+                <div class="skill-chip perfect">🎉 None</div>
+              {% endif %}
+            </div>
+
+            <strong>Recommended Courses & Certifications:</strong>
+            <div class="skills">
+              {% if data.recommendations %}
+                {% for rec in data.recommendations %}
+                  <div class="skill-chip">📘 {{ rec }}</div>
+                {% endfor %}
+              {% else %}
+                <div class="skill-chip perfect">🎉 No recommendations needed</div>
+              {% endif %}
+            </div>
+          </li>
+        {% endfor %}
+      </ul>
+    </div>
+
+    <div class="card">
+      <h3>Raw Resume Text</h3>
+      <pre>{{ text[:1000] }}{% if text|length > 1000 %}... (truncated){% endif %}</pre>
+    </div>
+  </div>
+</body>
+</html>

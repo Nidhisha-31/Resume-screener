@@ -1,0 +1,23 @@
+John Carter
+Email: john.carter@example.com | Phone: +1-555-987-6543
+Location: San Francisco, CA (Hybrid)
+
+Summary:
+Full‑Stack Developer with 6+ years of experience building scalable web applications. Skilled in JavaScript, React, Node.js, and SQL. Strong background in cloud deployment and agile methodologies.
+
+Skills:
+- JavaScript, React, Node.js
+
+
+Experience:
+Senior Full‑Stack Developer | InnovateTech | 2020–Present
+- Designed and implemented microservices architecture for e‑commerce platform.
+- Improved API response times by 35% through query optimization.
+- Mentored junior developers and led sprint planning.
+
+Software Engineer | WebWorks | 2016–2020
+- Built responsive front‑end components in React.
+- Integrated Node.js backend with third‑party APIs.
+
+Education:
+B.S. Computer Science | UC Berkeley | 2016

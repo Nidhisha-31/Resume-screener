@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>AegisMatch | Recruiter Dashboard</title>
+  <!-- Link to your CSS file -->
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+  <!-- Sidebar -->
+  <div class="sidebar">
+    <h2>AegisMatch</h2>
+    <a href="{{ url_for('home') }}">Upload Resume</a>
+    <a href="#">Recruiter Dashboard</a>
+    <a href="#">Candidate Portal</a>
+  </div>
+
+  <!-- Main Content -->
+  <div class="main">
+    <!-- Topbar -->
+    <div class="topbar">
+      <h2>Recruiter Dashboard</h2>
+      <div class="toggle">Bias Reduction Mode</div>
+    </div>
+
+    <!-- Grid Layout -->
+    <div class="grid">
+      <!-- Job Postings -->
+      <div class="card">
+        <h3>Job Postings</h3>
+        <ul>
+          <li>Senior Full-Stack Developer – San Francisco</li>
+          <li>Senior Data Scientist – New York</li>
+          <li>Technical Product Manager – Austin</li>
+        </ul>
+      </div>
+
+      <!-- Scored Applicants -->
+      <div class="card">
+        <h3>Scored Applicants</h3>
+        <p>Similarity Score: {{ similarity }}%</p>
+        <h4>Skills Required</h4>
+        <ul>
+          {% for skill in job_skills %}
+            <li>{{ skill }}</li>
+          {% endfor %}
+        </ul>
+        <h4>Skills in Resume</h4>
+        <ul>
+          {% for skill in resume_skills %}
+            <li>{{ skill }}</li>
+          {% endfor %}
+        </ul>
+      </div>
+
+      <!-- Candidate Details -->
+      <div class="card">
+        <h3>Candidate Details</h3>
+        <h4>Missing Skills</h4>
+        <ul>
+          {% for skill in missing_skills %}
+            <li>{{ skill }}</li>
+          {% endfor %}
+        </ul>
+        <h4>Recommended Courses</h4>
+        <ul>
+          {% for course in suggested_courses %}
+            <li>{{ course }}</li>
+          {% endfor %}
+        </ul>
+        <form method="POST" action="/download_report">
+          <input type="hidden" name="resume" value="{{ resume }}">
+          <input type="hidden" name="job" value="{{ job }}">
+          <input type="hidden" name="similarity" value="{{ similarity }}">
+          {% for skill in resume_skills %}
+            <input type="hidden" name="resume_skills" value="{{ skill }}">
+          {% endfor %}
+          {% for skill in job_skills %}
+            <input type="hidden" name="job_skills" value="{{ skill }}">
+          {% endfor %}
+          {% for skill in missing_skills %}
+            <input type="hidden" name="missing_skills" value="{{ skill }}">
+          {% endfor %}
+          {% for course in suggested_courses %}
+            <input type="hidden" name="suggested_courses" value="{{ course }}">
+          {% endfor %}
+          <button type="submit">Download Report (PDF)</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

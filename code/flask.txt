@@ -1,0 +1,1224 @@
+//candidate.html
+
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>AegisMatch | Candidate Portal</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  <style>
+    body { background-color: #121212; color: #fff; font-family: Arial, sans-serif; }
+    .sidebar { width: 220px; background: #1e1e2f; height: 100vh; float: left; padding: 20px; }
+    .sidebar h2 { color: #4cafef; }
+    .sidebar a { display: block; color: #ccc; padding: 10px; text-decoration: none; margin-bottom: 8px; border-radius: 4px; }
+    .sidebar a.active, .sidebar a:hover { background: #2a2a3d; color: #fff; }
+    .main { margin-left: 240px; padding: 20px; }
+    .card { background: #1e1e2f; padding: 20px; border-radius: 8px; margin-bottom: 20px; }
+
+    .upload-box { border: 2px dashed #9b59b6; border-radius: 8px; padding: 30px; text-align: center; color: #ccc; cursor: pointer; margin-top: 15px; background: #2c2c3e; }
+    .upload-box.dragover { background-color: #3a3a4f; }
+    #file-name { margin-top: 10px; color: #4cafef; font-weight: bold; }
+
+    textarea { width: 100%; border: 1px solid #9b59b6; border-radius: 6px; padding: 10px; margin-top: 10px; background: #1e1e2f; color: #fff; }
+    textarea:focus { outline: none; border-color: #1abc9c; box-shadow: 0 0 8px #1abc9c; }
+
+    .actions button { margin-right: 10px; padding: 10px 20px; border-radius: 6px; border: none; cursor: pointer; }
+    .actions .submit-btn { background: #1abc9c; color: #fff; }
+    .actions .submit-btn:hover { background: #16a085; }
+    .actions .run-btn { background: #9b59b6; color: #fff; }
+    .actions .run-btn:hover { background: #8e44ad; }
+    .actions .reset-btn { background: #3a3a4f; color: #fff; }
+    .actions .reset-btn:hover { background: #2c2c3e; }
+
+    .candidate pre { white-space: pre-wrap; color:#ccc; background:#2c2c3e; padding:10px; border-radius:6px; max-height:200px; overflow-y:auto; }
+
+    .analysis-output {
+      text-align: center;
+      background: #2c2c3e;
+      padding: 20px;
+      border-radius: 8px;
+      margin-top: 20px;
+      box-shadow: 0 4px 8px rgba(0,0,0,0.4);
+    }
+    .progress-ring {
+      width: 120px;
+      height: 120px;
+      border-radius: 50%;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      margin: 0 auto 15px;
+      position: relative;
+    }
+    .progress-ring span {
+      position: absolute;
+      font-size: 22px;
+      font-weight: bold;
+      color: #fff;
+    }
+    .score-label {
+      font-size: 18px;
+      font-weight: bold;
+      color: #4cafef;
+      margin-top: 10px;
+    }
+    .skills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 10px 0;
+    }
+    .skill-chip {
+      background: linear-gradient(135deg, #4cafef, #6a5acd);
+      color: #fff;
+      padding: 6px 12px;
+      border-radius: 20px;
+      font-size: 14px;
+      transition: transform 0.2s ease;
+    }
+    .skill-chip:hover { transform: scale(1.1); }
+    .skill-chip.missing {
+      background: linear-gradient(135deg, #e74c3c, #c0392b);
+    }
+    .skill-chip.perfect {
+      background: linear-gradient(135deg, #1abc9c, #16a085);
+    }
+  </style>
+</head>
+<body>
+  <div class="sidebar">
+    <h2>AegisMatch</h2>
+    <a href="{{ url_for('dashboard') }}">Recruiter Dashboard</a>
+    <a href="{{ url_for('candidate') }}" class="active">Candidate Portal</a>
+  </div>
+  
+  <div class="main">
+    <div class="topbar">
+      <h2>Candidate Portal</h2>
+    </div>
+
+    <div class="card">
+      <h3>Evaluate Your Resume</h3>
+
+      <form action="{{ url_for('results') }}" method="POST" enctype="multipart/form-data">
+        <label for="job-select">Target Job Posting</label>
+        <select name="job" id="job-select">
+          {% for job in job_postings %}
+            <option value="{{ job.title }}">{{ job.title }}</option>
+          {% endfor %}
+        </select>
+      
+        <div class="upload-box" id="drop-zone">
+          <p>☁️ Drag & Drop Resume here</p>
+          <small>Supports PDF, Word, TXT</small>
+          <input type="file" name="resume-file" id="resume-upload" hidden>
+          <button type="button" onclick="document.getElementById('resume-upload').click()">Browse File</button>
+          <p id="file-name"></p>
+        </div>
+      
+        <hr style="margin:20px 0; border:1px dashed #9b59b6;">
+        <p style="text-align:center; color:#ccc;">OR COPY‑PASTE TEXT</p>
+      
+        <label for="resume-text">Resume Raw Content</label>
+        <textarea name="resume-text" id="resume-text" rows="8"
+          placeholder="Paste full resume text content (Experience, Skills, Education, Roles) here..."></textarea>
+      
+        <div class="actions" style="margin-top:10px;">
+          <button type="submit" class="submit-btn">Submit Resume</button>
+          <button type="submit" class="run-btn">Run NLP Skill Matching</button>
+          <button type="reset" class="reset-btn">Reset Workspace</button>
+        </div>
+      </form>
+
+      {% if filename %}
+        <div class="message success">✅ {{ filename }} uploaded successfully!</div>
+      {% endif %}
+
+      {% if resume_text %}
+        <div class="candidate">
+          <h4>Resume Preview</h4>
+          <pre>{{ resume_text }}</pre>
+        </div>
+      {% endif %}
+
+      {% if results %}
+        {% for job, data in results.items() %}
+          <div class="analysis-output">
+            <h3>{{ job }}</h3>
+            <div class="progress-ring" style="background: conic-gradient(#4cafef {{ data.score }}%, #2c2c3e 0);">
+              <span>{{ data.score }}%</span>
+            </div>
+            <div class="score-label">
+              {% if data.score >= 90 %} 🏆 Perfect Match!
+              {% elif data.score >= 70 %} ⚡ Strong Fit
+              {% elif data.score >= 40 %} ⚠️ Partial Match
+              {% else %} ❌ Needs Improvement
+              {% endif %}
+            </div>
+          </div>
+
+          <div class="analysis">
+            <p><strong>Matched Skills:</strong></p>
+            <div class="skills">
+              {% for skill in data.matched %}
+                <div class="skill-chip">✅ {{ skill }}</div>
+              {% endfor %}
+            </div>
+
+            <p><strong>Missing Skills:</strong></p>
+            <div class="skills">
+              {% if data.missing %}
+                {% for skill in data.missing %}
+                  <div class="skill-chip missing">⚠️ {{ skill }}</div>
+                {% endfor %}
+              {% else %}
+                <div class="skill-chip perfect">🎉 None</div>
+              {% endif %}
+            </div>
+
+            <p><strong>Recommended Courses & Certifications:</strong></p>
+            <div class="skills">
+              {% if data.recommendations %}
+                {% for rec in data.recommendations %}
+                  <div class="skill-chip">📘 {{ rec }}</div>
+                {% endfor %}
+              {% else %}
+                <div class="skill-chip perfect">🎉 No recommendations needed</div>
+              {% endif %}
+            </div>
+          </div>
+        {% endfor %}
+      {% endif %}
+    </div>
+  </div>
+
+  <script>
+    const dropZone = document.getElementById('drop-zone');
+    const fileInput = document.getElementById('resume-upload');
+    const fileNameDisplay = document.getElementById('file-name');
+
+    dropZone.addEventListener('dragover', (e) => {
+      e.preventDefault();
+      dropZone.classList.add('dragover');
+    });
+
+    dropZone.addEventListener('dragleave', () => {
+      dropZone.classList.remove('dragover');
+    });
+
+    dropZone.addEventListener('drop', (e) => {
+      e.preventDefault();
+      dropZone.classList.remove('dragover');
+      if (e.dataTransfer.files.length) {
+        fileInput.files = e.dataTransfer.files;
+        fileNameDisplay.textContent = "Selected: " + e.dataTransfer.files[0].name;
+      }
+    });
+
+    fileInput.addEventListener('change', () => {
+      if (fileInput.files.length) {
+        fileNameDisplay.textContent = "Selected: " + fileInput.files[0].name;
+      }
+    });
+  </script>
+</body>
+</html>
+
+//app.py
+
+from flask import Flask, render_template, request, redirect, url_for
+from flask_sqlalchemy import SQLAlchemy
+import os, re
+from PyPDF2 import PdfReader
+import docx
+import spacy
+from sklearn.feature_extraction.text import TfidfVectorizer
+from sklearn.metrics.pairwise import cosine_similarity
+from datetime import datetime
+
+app = Flask(__name__)
+
+# ✅ Define the upload folder
+UPLOAD_FOLDER = "uploads"
+os.makedirs(UPLOAD_FOLDER, exist_ok=True)
+
+# ✅ MySQL configuration
+app.config["SQLALCHEMY_DATABASE_URI"] = "mysql+pymysql://root:nidhisha@localhost/aegismatch"
+app.config["SQLALCHEMY_TRACK_MODIFICATIONS"] = False
+
+db = SQLAlchemy(app)
+nlp = spacy.load("en_core_web_sm")
+
+# 🔹 Job model
+class Job(db.Model):
+    __tablename__ = "jobs"
+    id = db.Column(db.Integer, primary_key=True)
+    title = db.Column(db.String(255), nullable=False)
+    skills = db.Column(db.Text, nullable=False)
+
+    def to_dict(self):
+        return {"title": self.title, "skills": self.skills}
+
+# 🔹 Resume model
+class Resume(db.Model):
+    __tablename__ = "resumes"
+    id = db.Column(db.Integer, primary_key=True)
+    filename = db.Column(db.String(200))
+    content = db.Column(db.Text)
+    uploaded_at = db.Column(db.DateTime, default=datetime.utcnow)
+
+    job_id = db.Column(db.Integer, db.ForeignKey("jobs.id"))
+    job = db.relationship("Job", backref=db.backref("resumes", lazy=True))
+
+# 🔹 Recommendation mapping
+recommendations_map = {
+    "python": "Coursera: Python for Everybody",
+    "sql": "Udemy: SQL Bootcamp",
+    "java": "Oracle: Java SE Certification",
+    "c++": "Udemy: C++ Fundamentals",
+    "flask": "Udemy: Flask Web Development",
+    "react": "FreeCodeCamp: React Basics",
+    "docker": "Pluralsight: Docker Deep Dive",
+    "tensorflow": "Coursera: TensorFlow Developer",
+    "scikit-learn": "DataCamp: Machine Learning with scikit-learn",
+    "pandas": "DataCamp: Data Analysis with Pandas",
+    "tableau": "Tableau Official Training",
+    "matplotlib": "Kaggle: Data Visualization with Matplotlib",
+    "r": "Coursera: R Programming",
+    "javascript": "Udemy: Modern JavaScript Bootcamp"
+}
+
+# 🔹 Extract text
+def extract_text_from_resume(file_path):
+    text = ""
+    if file_path.endswith(".pdf"):
+        reader = PdfReader(file_path)
+        for page in reader.pages:
+            if page.extract_text():
+                text += page.extract_text()
+    elif file_path.endswith(".docx"):
+        doc = docx.Document(file_path)
+        for para in doc.paragraphs:
+            text += para.text + "\n"
+    elif file_path.endswith(".txt"):
+        with open(file_path, "r", encoding="utf-8") as f:
+            text = f.read()
+    return text.lower()
+
+# 🔹 NLP preprocessing
+def preprocess_resume_text(text):
+    doc = nlp(text)
+    tokens = [token.lemma_.lower() for token in doc if not token.is_stop and token.is_alpha]
+    predefined_skills = set(recommendations_map.keys())
+    extracted_skills = [t for t in tokens if t in predefined_skills]
+
+    education, certifications, job_titles = [], [], []
+    for ent in doc.ents:
+        if any(keyword in ent.text.lower() for keyword in ["b.tech", "mca", "mba", "msc", "bsc", "phd", "university", "college"]):
+            education.append(ent.text)
+        if "certified" in ent.text.lower() or "certificate" in ent.text.lower():
+            certifications.append(ent.text)
+        if any(keyword in ent.text.lower() for keyword in ["engineer", "developer", "analyst", "manager", "designer", "consultant"]):
+            job_titles.append(ent.text)
+
+    return {
+        "tokens": tokens,
+        "skills": extracted_skills,
+        "education": list(set(education)),
+        "certifications": list(set(certifications)),
+        "job_titles": list(set(job_titles))
+    }
+
+# 🔹 Semantic similarity
+def compute_similarity(resume_text, job_text):
+    vectorizer = TfidfVectorizer()
+    vectors = vectorizer.fit_transform([resume_text, job_text])
+    similarity = cosine_similarity(vectors[0], vectors[1])
+    return round(similarity[0][0] * 100, 2)
+
+# 🔹 Skill gap + recommendations
+def analyze_resume(resume_text, job_skills):
+    matched, missing, recs = [], [], []
+    skills_list = [s.strip().lower() for s in job_skills.split(",") if s.strip()]
+
+    processed = preprocess_resume_text(resume_text)
+    resume_tokens = set(processed["tokens"]) | set(processed["skills"])
+
+    for skill in skills_list:
+        if skill in resume_tokens:
+            matched.append(skill)
+        else:
+            missing.append(skill)
+            if skill in recommendations_map:
+                recs.append(recommendations_map[skill])
+
+    skill_score = (len(matched) / len(skills_list)) * 100 if skills_list else 0
+    semantic_score = compute_similarity(resume_text, " ".join(skills_list))
+    final_score = round((skill_score * 0.6 + semantic_score * 0.4), 2)
+
+    return final_score, matched, missing, recs, processed["education"], processed["certifications"], processed["job_titles"]
+
+# 🔹 Helper: Fetch jobs
+def get_jobs():
+    return [job.to_dict() for job in Job.query.all()]
+
+# 🔹 Routes
+@app.route("/")
+def dashboard():
+    return render_template("dashboard.html", job_postings=get_jobs())
+
+@app.route("/add_job", methods=["POST"])
+def add_job():
+    title = request.form.get("job_title")
+    skills = request.form.get("skills")
+    if title and skills:
+        new_job = Job(title=title, skills=skills)
+        db.session.add(new_job)
+        db.session.commit()
+    return redirect(url_for("dashboard"))
+
+@app.route("/candidate")
+def candidate():
+    return render_template("candidate.html", job_postings=get_jobs())
+
+@app.route("/results", methods=["POST"])
+def results():
+    resume_text = ""
+    filename = ""
+
+    if "resume-file" in request.files and request.files["resume-file"].filename != "":
+        file = request.files["resume-file"]
+        file_path = os.path.join(UPLOAD_FOLDER, file.filename)
+        file.save(file_path)
+        resume_text = extract_text_from_resume(file_path)
+        filename = file.filename
+    elif "resume-text" in request.form and request.form["resume-text"].strip() != "":
+        resume_text = request.form["resume-text"].lower()
+        filename = "Pasted Resume Text"
+    else:
+        return render_template("candidate.html", job_postings=get_jobs(), error="No resume provided")
+
+    bias_mode = request.form.get("bias_mode") == "true"
+    if bias_mode:
+        resume_text = re.sub(r"\b[A-Z][a-z]+ [A-Z][a-z]+\b", "Candidate", resume_text)
+        resume_text = re.sub(r"\S+@\S+", "[email hidden]", resume_text)
+
+    selected_job_title = request.form.get("job")
+    selected_job = Job.query.filter_by(title=selected_job_title).first()
+
+    results = {}
+    if selected_job:
+        new_resume = Resume(filename=filename, content=resume_text, job=selected_job)
+        db.session.add(new_resume)
+        db.session.commit()
+
+        score, matched, missing, recs, edu, certs, titles = analyze_resume(resume_text, selected_job.skills)
+        results[selected_job.title] = {
+            "score": score,
+            "matched": matched,
+            "missing": missing,
+            "recommendations": recs,
+            "education": edu,
+            "certifications": certs,
+            "job_titles": titles
+        }
+
+    return render_template(
+        "candidate.html",
+        job_postings=get_jobs(),
+        filename=filename,
+        resume_text=resume_text,
+        results=results
+    )
+
+
+
+# 🔹 Recruiter Dashboard Route
+@app.route("/recruiter")
+def recruiter_dashboard():
+    jobs = Job.query.all()
+    return render_template("recruiter.html", jobs=jobs, analyze_resume=analyze_resume)
+
+# 🔹 PDF Download Route
+from flask import make_response
+from reportlab.lib.pagesizes import letter
+from reportlab.pdfgen import canvas
+import io
+
+@app.route("/download_report/<int:resume_id>")
+def download_report(resume_id):
+    resume = Resume.query.get_or_404(resume_id)
+    job = resume.job
+
+    score, matched, missing, recs, edu, certs, titles = analyze_resume(resume.content, job.skills)
+
+    # Create PDF in memory
+    buffer = io.BytesIO()
+    pdf = canvas.Canvas(buffer, pagesize=letter)
+    pdf.setTitle("Resume Analysis Report")
+
+    pdf.drawString(100, 750, f"Resume Report - {resume.filename}")
+    pdf.drawString(100, 730, f"Job Title: {job.title}")
+    pdf.drawString(100, 710, f"Uploaded At: {resume.uploaded_at}")
+    pdf.drawString(100, 690, f"Score: {score}%")
+
+    pdf.drawString(100, 670, f"Matched Skills: {', '.join(matched)}")
+    pdf.drawString(100, 650, f"Missing Skills: {', '.join(missing)}")
+    pdf.drawString(100, 630, f"Recommendations: {', '.join(recs)}")
+
+    pdf.showPage()
+    pdf.save()
+
+    buffer.seek(0)
+    response = make_response(buffer.read())
+    response.headers["Content-Type"] = "application/pdf"
+    response.headers["Content-Disposition"] = f"attachment; filename=resume_{resume.id}_report.pdf"
+    return response
+
+if __name__ == "__main__":
+    with app.app_context():
+        db.create_all()
+    app.run(debug=True)
+
+
+//recruiter.html
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Recruiter Dashboard</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; background: #f9f9f9; }
+        h1 { color: #2c3e50; }
+        h2 { margin-top: 30px; color: #34495e; }
+        table { width: 100%; border-collapse: collapse; margin-bottom: 30px; background: #fff; }
+        th, td { border: 1px solid #ccc; padding: 8px; text-align: left; }
+        th { background-color: #f4f4f4; }
+        .score-bar {
+            height: 20px;
+            background-color: #3498db;
+            text-align: center;
+            color: white;
+            font-size: 12px;
+        }
+        a.download-btn {
+            display: inline-block;
+            padding: 6px 10px;
+            background: #27ae60;
+            color: #fff;
+            text-decoration: none;
+            border-radius: 4px;
+        }
+        a.download-btn:hover {
+            background: #219150;
+        }
+    </style>
+</head>
+<body>
+    <h1>Recruiter Dashboard</h1>
+
+    {% for job in jobs %}
+        <h2>{{ job.title }}</h2>
+        <p><strong>Required Skills:</strong> {{ job.skills }}</p>
+
+        {% if job.resumes %}
+            <table>
+                <tr>
+                    <th>Resume ID</th>
+                    <th>Filename</th>
+                    <th>Uploaded At</th>
+                    <th>Score</th>
+                    <th>Matched Skills</th>
+                    <th>Missing Skills</th>
+                    <th>Recommendations</th>
+                    <th>Download Report</th>
+                </tr>
+                {% for r in job.resumes %}
+                    {% set score, matched, missing, recs, edu, certs, titles = analyze_resume(r.content, job.skills) %}
+                    <tr>
+                        <td>{{ r.id }}</td>
+                        <td>{{ r.filename }}</td>
+                        <td>{{ r.uploaded_at }}</td>
+                        <td>
+                            <div class="score-bar" style="width: {{ score }}%">
+                                {{ score }}%
+                            </div>
+                        </td>
+                        <td>{{ matched|join(", ") }}</td>
+                        <td>{{ missing|join(", ") }}</td>
+                        <td>{{ recs|join(", ") }}</td>
+                        <td>
+                            <a class="download-btn" href="{{ url_for('download_report', resume_id=r.id) }}" target="_blank">
+                                Download Report
+                            </a>
+                        </td>
+                    </tr>
+                {% endfor %}
+            </table>
+        {% else %}
+            <p>No resumes uploaded yet for this job.</p>
+        {% endif %}
+    {% endfor %}
+</body>
+</html>
+
+
+//models.py
+
+from datetime import datetime
+from your_app import db  # adjust import to your app structure
+
+class Resume(db.Model):
+    id = db.Column(db.Integer, primary_key=True)
+    filename = db.Column(db.String(200))
+    content = db.Column(db.Text)
+    uploaded_at = db.Column(db.DateTime, default=datetime.utcnow)
+
+    # Optional: link to a job
+    job_id = db.Column(db.Integer, db.ForeignKey('job.id'))
+    job = db.relationship('Job', backref=db.backref('resumes', lazy=True))
+
+//dashboard.html
+
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>AegisMatch | Recruiter Dashboard</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  <style>
+    body { background:#121212; color:#fff; font-family:'Segoe UI',sans-serif; margin:0; }
+    .sidebar { width:220px; background:#1e1e2f; height:100vh; float:left; padding:20px; }
+    .sidebar h2 { color:#4cafef; }
+    .sidebar a { display:block; color:#ccc; padding:10px; text-decoration:none; margin-bottom:8px; border-radius:4px; }
+    .sidebar a.active, .sidebar a:hover { background:#2a2a3d; color:#fff; }
+    .main { margin-left:240px; padding:30px; }
+    h2 { color:#4cafef; margin-bottom:20px; }
+    .form-box { background:#1e1e2f; padding:20px; border-radius:12px; box-shadow:0 6px 16px rgba(0,0,0,0.4); margin-bottom:30px; }
+    label { display:block; margin-bottom:6px; font-weight:bold; color:#ccc; }
+    input { width:100%; padding:10px; border-radius:6px; border:1px solid #4cafef; background:#2c2c3e; color:#fff; margin-bottom:15px; }
+    input:focus { outline:none; border-color:#1abc9c; box-shadow:0 0 8px #1abc9c; }
+    .add-btn { background:linear-gradient(135deg,#1abc9c,#16a085); color:#fff; border:none; padding:12px 20px; border-radius:8px; cursor:pointer; font-weight:bold; transition:transform 0.2s ease; }
+    .add-btn:hover { transform:scale(1.05); }
+    .job-list { display:grid; gap:15px; }
+    .job-card { background:linear-gradient(135deg,#4cafef,#6a5acd); padding:20px; border-radius:12px; box-shadow:0 4px 12px rgba(0,0,0,0.3); transition:transform 0.2s ease; }
+    .job-card:hover { transform:translateY(-5px); }
+    .job-title { font-size:18px; font-weight:bold; margin-bottom:8px; }
+    .job-skills { font-size:14px; color:#f5f5f5; }
+    .job-skills span { background:rgba(255,255,255,0.2); padding:4px 10px; border-radius:20px; margin-right:6px; display:inline-block; }
+  </style>
+</head>
+<body>
+  <div class="sidebar">
+    <h2>AegisMatch</h2>
+    <a href="{{ url_for('dashboard') }}" class="active">Recruiter Dashboard</a>
+    <a href="{{ url_for('candidate') }}">Candidate Portal</a>
+  </div>
+
+  <div class="main">
+    <h2>Recruiter Dashboard</h2>
+
+    <div class="form-box">
+      <form action="{{ url_for('add_job') }}" method="POST">
+        <label for="job-title">Job Title</label>
+        <!-- ✅ matches app.py: job_title -->
+        <input type="text" id="job-title" name="job_title" placeholder="Enter job title" required>
+
+        <label for="skills">Required Skills (comma sep)</label>
+        <input type="text" id="skills" name="skills" placeholder="e.g. Python, R, SQL" required>
+
+        <button type="submit" class="add-btn">➕ Add Job</button>
+      </form>
+    </div>
+
+    <div class="job-list">
+      {% for job in job_postings %}
+      <div class="job-card">
+        <div class="job-title">{{ job.title }}</div>
+        <div class="job-skills">
+          {% for skill in job.skills.split(',') %}
+            <span>{{ skill.strip() }}</span>
+          {% endfor %}
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</body>
+</html>
+
+
+//style.css
+
+/* General page styling */
+body {
+  margin: 0;
+  font-family: 'Segoe UI', sans-serif;
+  background-color: #1e1e2f;
+  color: #e0e0e0;
+}
+
+/* Sidebar */
+.sidebar {
+  width: 220px;
+  background: #2c2c3e;
+  height: 100vh;
+  position: fixed;
+  top: 0; left: 0;
+  padding: 20px;
+}
+
+.sidebar h2 {
+  color: #9b59b6;
+  margin-bottom: 30px;
+}
+
+.sidebar a {
+  display: block;
+  color: #e0e0e0;
+  text-decoration: none;
+  margin: 15px 0;
+  padding: 10px;
+  border-radius: 6px;
+}
+
+.sidebar a:hover {
+  background: #9b59b6;
+  color: #fff;
+}
+
+/* Main content area */
+.main {
+  margin-left: 240px;
+  padding: 20px;
+}
+
+/* Top bar */
+.topbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.toggle {
+  background: #1abc9c;
+  padding: 5px 15px;
+  border-radius: 20px;
+  cursor: pointer;
+}
+
+/* Grid layout for cards */
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 20px;
+  margin-top: 20px;
+}
+
+/* Card styling */
+.card {
+  background: #2c2c3e;
+  border-radius: 8px;
+  padding: 20px;
+  box-shadow: 0 4px 8px rgba(0,0,0,0.3);
+}
+
+h3 {
+  color: #1abc9c;
+  margin-bottom: 15px;
+}
+
+/* Buttons */
+button {
+  background: #9b59b6;
+  color: #fff;
+  border: none;
+  padding: 10px 15px;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+button:hover {
+  background: #8e44ad;
+}
+
+/* Lists */
+ul {
+  list-style: none;
+  padding: 0;
+}
+
+li {
+  background: #3a3a4f;
+  margin: 5px 0;
+  padding: 8px;
+  border-radius: 4px;
+}
+
+/* Active link highlight */
+.sidebar a.active {
+  background: #9b59b6;
+  color: #fff;
+}
+
+/* Upload box styling */
+.upload-box {
+  border: 2px dashed #9b59b6;
+  border-radius: 8px;
+  padding: 40px;
+  text-align: center;
+  margin-top: 20px;
+  background: #2c2c3e;
+}
+
+.upload-icon {
+  font-size: 40px;
+  margin-bottom: 10px;
+}
+
+.upload-box p {
+  margin: 10px 0;
+  font-size: 16px;
+}
+
+.upload-box small {
+  display: block;
+  margin-bottom: 15px;
+  color: #aaa;
+}
+.btn {
+  background: #1abc9c;
+  color: #fff;
+  border: none;
+  padding: 8px 12px;
+  border-radius: 6px;
+  cursor: pointer;
+  margin-bottom: 15px;
+}
+.btn:hover {
+  background: #16a085;
+}
+
+.candidate {
+  background: #3a3a4f;
+  padding: 15px;
+  border-radius: 6px;
+  margin-bottom: 15px;
+}
+
+.candidate h4 {
+  color: #9b59b6;
+  margin-bottom: 10px;
+}
+
+.actions button {
+  margin-right: 10px;
+  background: #9b59b6;
+  color: #fff;
+  border: none;
+  padding: 8px 12px;
+  border-radius: 6px;
+  cursor: pointer;
+}
+.actions button:hover {
+  background: #8e44ad;
+}
+
+/* Resume Raw Content Section */
+.resume-section {
+border: 2px dashed #9b59b6;   /* same purple as upload box */
+border-radius: 8px;
+padding: 20px;
+margin-top: 20px;
+background: #2c2c3e;          /* same dark background */
+}
+
+.resume-section label {
+color: #1abc9c;               /* teal accent for headings */
+font-weight: bold;
+display: block;
+margin-bottom: 8px;
+}
+
+.resume-section textarea {
+width: 100%;
+border: 1px solid #9b59b6;    /* purple border */
+border-radius: 6px;
+padding: 12px;
+background-color: #1e1e2f;    /* dark background */
+color: #fff;
+resize: vertical;
+font-family: 'Segoe UI', sans-serif;
+}
+
+.resume-section textarea:focus {
+outline: none;
+border-color: #1abc9c;        /* teal glow on focus */
+box-shadow: 0 0 8px #1abc9c;
+}
+
+.resume-section .actions {
+margin-top: 15px;
+text-align: center;
+}
+
+.resume-section .actions .run-btn {
+background: #9b59b6;          /* purple button */
+color: #fff;
+padding: 10px 20px;
+border-radius: 6px;
+border: none;
+cursor: pointer;
+margin-right: 10px;
+}
+
+.resume-section .actions .run-btn:hover {
+background: #8e44ad;          /* darker purple on hover */
+}
+
+.resume-section .actions .reset-btn {
+background: #3a3a4f;          /* dark gray reset */
+color: #fff;
+padding: 10px 20px;
+border-radius: 6px;
+border: none;
+cursor: pointer;
+}
+
+.resume-section .actions .reset-btn:hover {
+background: #2c2c3e;          /* subtle hover */
+}
+
+/* Modern analysis output */
+.analysis-output {
+display: flex;
+align-items: center;
+justify-content: space-between;
+background: #2c2c3e;
+padding: 20px;
+border-radius: 8px;
+margin-top: 20px;
+box-shadow: 0 4px 8px rgba(0,0,0,0.4);
+}
+
+.analysis-output .icon {
+font-size: 40px;
+color: #1abc9c; /* green lightning style */
+margin-right: 15px;
+}
+
+.analysis-output .score {
+font-size: 28px;
+font-weight: bold;
+color: #fff;
+}
+
+.analysis-output .arrow {
+font-size: 28px;
+color: #fff;
+margin-left: auto;
+}
+
+/* Accessibility focus */
+button:focus, .sidebar a:focus {
+  outline: 2px solid #1abc9c;
+  outline-offset: 2px;
+}
+
+/* Bias Reduction Mode */
+.bias-mode pre { filter: blur(3px); }
+.bias-mode .skill-chip { opacity: 0.7; }
+
+/* Skill chips (for matched/missing/perfect skills) */
+.skills { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0; }
+.skill-chip {
+  background: linear-gradient(135deg, #4cafef, #6a5acd);
+  color: #fff;
+  padding: 6px 12px;
+  border-radius: 20px;
+  font-size: 14px;
+  transition: transform 0.2s ease;
+}
+.skill-chip:hover { transform: scale(1.1); }
+.skill-chip.missing { background: linear-gradient(135deg, #e74c3c, #c0392b); }
+.skill-chip.perfect { background: linear-gradient(135deg, #1abc9c, #16a085); }
+
+/* Responsiveness */
+@media (max-width: 768px) {
+  .sidebar { width: 100%; height: auto; position: relative; }
+  .main { margin-left: 0; padding: 15px; }
+  pre { max-height: 300px; overflow-y: auto; font-size: 14px; }
+  .grid { grid-template-columns: 1fr; }
+}
+
+
+//upload.html
+
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>AegisMatch | Upload Resume</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  <style>
+    .drop-zone {
+      border: 2px dashed purple;
+      border-radius: 8px;
+      padding: 30px;
+      text-align: center;
+      color: #555;
+      cursor: pointer;
+    }
+    .drop-zone.dragover {
+      background-color: #f0e6ff;
+    }
+  </style>
+</head>
+<body>
+  <!-- Sidebar -->
+  <div class="sidebar">
+  <h2>AegisMatch</h2>
+    
+    <a href="{{ url_for('dashboard') }}">Recruiter Dashboard</a>
+    <a href="{{ url_for('candidate') }}">Candidate Portal</a>
+  </div>
+
+  <!-- Main Content -->
+  <div class="main">
+    <div class="topbar">
+      <h2>Upload Resume</h2>
+    </div>
+
+    <div class="card">
+      <h3>Upload Your Resume</h3>
+      <p>Select a file to upload and analyze.</p>
+
+      <!-- ✅ Functional Form -->
+      <form action="{{ url_for('upload') }}" method="POST" enctype="multipart/form-data">
+        <div class="drop-zone" id="drop-zone">
+          <p>Drag & Drop Resume here</p>
+          <p>or click to browse</p>
+          <input type="file" name="resume-file" id="resume-file" hidden required>
+        </div>
+        <div class="actions">
+          <button type="submit">Submit Resume</button>
+        </div>
+      </form>
+
+      <!-- ✅ Success/Error Message -->
+      {% if filename %}
+        <div class="message success">
+          <p>✅ {{ filename }} uploaded successfully!</p>
+        </div>
+      {% elif error %}
+        <div class="message error">
+          <p>⚠️ {{ error }}</p>
+        </div>
+      {% endif %}
+    </div>
+  </div>
+
+  <script>
+    const dropZone = document.getElementById('drop-zone');
+    const fileInput = document.getElementById('resume-file');
+
+    dropZone.addEventListener('click', () => fileInput.click());
+
+    dropZone.addEventListener('dragover', (e) => {
+      e.preventDefault();
+      dropZone.classList.add('dragover');
+    });
+
+    dropZone.addEventListener('dragleave', () => {
+      dropZone.classList.remove('dragover');
+    });
+
+    dropZone.addEventListener('drop', (e) => {
+      e.preventDefault();
+      dropZone.classList.remove('dragover');
+      if (e.dataTransfer.files.length) {
+        fileInput.files = e.dataTransfer.files;
+      }
+    });
+  </script>
+</body>
+</html>
+
+
+//results.html
+
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>AegisMatch | Resume Analysis</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  <style>
+    @media (max-width: 768px) {
+      .sidebar { width: 100%; height: auto; position: relative; }
+      .main { margin-left: 0; padding: 15px; }
+      pre { max-height: 300px; overflow-y: auto; font-size: 14px; }
+    }
+    .bias-mode pre { filter: blur(3px); }
+  </style>
+</head>
+<body class="{% if bias_mode %}bias-mode{% endif %}">
+  <div class="sidebar" role="navigation">
+    <h2>AegisMatch</h2>
+    <a href="{{ url_for('dashboard') }}">Recruiter Dashboard</a>
+    <a href="{{ url_for('candidate') }}">Candidate Portal</a>
+  </div>
+
+  <div class="main" role="main">
+    <div class="topbar">
+      <h2>Analysis for {{ filename }}</h2>
+    </div>
+
+    <div class="card">
+      <h3>Job Match Scores</h3>
+      <ul>
+        {% for job, data in results.items() %}
+          <li>
+            <strong>{{ job }}</strong>: {{ data.score|round(2) }}%  
+            <br><strong>Matched Skills:</strong>
+            <div class="skills">
+              {% for skill in data.matched %}
+                <div class="skill-chip">✅ {{ skill }}</div>
+              {% endfor %}
+            </div>
+
+            <strong>Missing Skills:</strong>
+            <div class="skills">
+              {% if data.missing %}
+                {% for skill in data.missing %}
+                  <div class="skill-chip missing">⚠️ {{ skill }}</div>
+                {% endfor %}
+              {% else %}
+                <div class="skill-chip perfect">🎉 None</div>
+              {% endif %}
+            </div>
+
+            <strong>Recommended Courses & Certifications:</strong>
+            <div class="skills">
+              {% if data.recommendations %}
+                {% for rec in data.recommendations %}
+                  <div class="skill-chip">📘 {{ rec }}</div>
+                {% endfor %}
+              {% else %}
+                <div class="skill-chip perfect">🎉 No recommendations needed</div>
+              {% endif %}
+            </div>
+          </li>
+        {% endfor %}
+      </ul>
+    </div>
+
+    <div class="card">
+      <h3>Raw Resume Text</h3>
+      <pre>{{ text[:1000] }}{% if text|length > 1000 %}... (truncated){% endif %}</pre>
+    </div>
+  </div>
+</body>
+</html>
+
+
+
+//upload.html
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>AegisMatch | Upload Resume</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  <style>
+    .drop-zone {
+      border: 2px dashed purple;
+      border-radius: 8px;
+      padding: 30px;
+      text-align: center;
+      color: #555;
+      cursor: pointer;
+    }
+    .drop-zone.dragover {
+      background-color: #f0e6ff;
+    }
+  </style>
+</head>
+<body>
+  <!-- Sidebar -->
+  <div class="sidebar">
+  <h2>AegisMatch</h2>
+    
+    <a href="{{ url_for('dashboard') }}">Recruiter Dashboard</a>
+    <a href="{{ url_for('candidate') }}">Candidate Portal</a>
+  </div>
+
+  <!-- Main Content -->
+  <div class="main">
+    <div class="topbar">
+      <h2>Upload Resume</h2>
+    </div>
+
+    <div class="card">
+      <h3>Upload Your Resume</h3>
+      <p>Select a file to upload and analyze.</p>
+
+      <!-- ✅ Functional Form -->
+      <form action="{{ url_for('upload') }}" method="POST" enctype="multipart/form-data">
+        <div class="drop-zone" id="drop-zone">
+          <p>Drag & Drop Resume here</p>
+          <p>or click to browse</p>
+          <input type="file" name="resume-file" id="resume-file" hidden required>
+        </div>
+        <div class="actions">
+          <button type="submit">Submit Resume</button>
+        </div>
+      </form>
+
+      <!-- ✅ Success/Error Message -->
+      {% if filename %}
+        <div class="message success">
+          <p>✅ {{ filename }} uploaded successfully!</p>
+        </div>
+      {% elif error %}
+        <div class="message error">
+          <p>⚠️ {{ error }}</p>
+        </div>
+      {% endif %}
+    </div>
+  </div>
+
+  <script>
+    const dropZone = document.getElementById('drop-zone');
+    const fileInput = document.getElementById('resume-file');
+
+    dropZone.addEventListener('click', () => fileInput.click());
+
+    dropZone.addEventListener('dragover', (e) => {
+      e.preventDefault();
+      dropZone.classList.add('dragover');
+    });
+
+    dropZone.addEventListener('dragleave', () => {
+      dropZone.classList.remove('dragover');
+    });
+
+    dropZone.addEventListener('drop', (e) => {
+      e.preventDefault();
+      dropZone.classList.remove('dragover');
+      if (e.dataTransfer.files.length) {
+        fileInput.files = e.dataTransfer.files;
+      }
+    });
+  </script>
+</body>
+</html>
+
+
+

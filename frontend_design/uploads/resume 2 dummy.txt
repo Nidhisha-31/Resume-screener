@@ -1,0 +1,23 @@
+Priya Sharma
+Email: priya.sharma@example.com | Phone: +91-98765-43210
+Location: Bengaluru, India (Remote)
+
+Summary:
+Data Scientist with 5 years of experience in machine learning, predictive analytics, and AI solutions. Skilled in Python, TensorFlow, and SQL with a strong focus on business insights.
+
+Skills:
+- Python, R, SQL
+- TensorFlow, Scikit‑learn, Pandas
+- Data Visualization (Tableau, Matplotlib)
+
+Experience:
+Data Scientist | AnalyticsPro | 2021–Present
+- Developed ML models for customer churn prediction (accuracy 89%).
+- Automated ETL pipelines reducing manual effort by 60%.
+
+Data Analyst | InsightWorks | 2018–2021
+- Conducted statistical analysis on large datasets.
+- Created dashboards for executive decision‑making.
+
+Education:
+M.S. Data Science | IIT Bombay | 2018

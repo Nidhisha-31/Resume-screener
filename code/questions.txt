@@ -1,0 +1,41 @@
+Q1. How does a resume get processed in your system?  
+A1. The candidate uploads a resume → backend extracts text → NLP identifies skills and education → TF‑IDF and Cosine Similarity compare it with job descriptions → results are stored in the database → recruiter sees the match score and report.
+
+Q2. What happens after a recruiter posts a job description?  
+A2. The job description is stored in the database. When resumes are uploaded, the backend compares them with the job description using NLP and similarity models, then generates match scores.
+
+Q3. How are skills extracted from resumes?  
+A3. NLP libraries (like spaCy or NLTK) tokenize the text, remove stopwords, and identify keywords related to skills, certifications, and education. These are then structured for comparison.
+
+Q4. How do you calculate the match score between a resume and a job posting?  
+A4. The system converts both texts into vectors using TF‑IDF and then applies Cosine Similarity to measure how close they are. The result is a percentage score showing how well the candidate fits the job.
+
+Q5. How are results shown to recruiters?  
+A5. The backend generates a PDF report with scores and skill gaps. This is displayed on the Recruiter Dashboard in the frontend, where recruiters can view, download, and compare candidates.
+
+Q6. What role does the database play in your project?  
+A6. The database (MySQL) stores resumes, job postings, and results. It allows recruiters to fetch candidate data anytime and ensures the system can handle multiple users.
+
+Q7. How does your project benefit recruiters?  
+A7. It saves time by automatically screening resumes, highlights skill gaps, and provides structured reports, making hiring faster and more accurate.
+
+Q1. What happens if a resume is uploaded in PDF vs DOCX format?  
+A1. The backend uses Python libraries (like PyPDF2 for PDF or python‑docx for DOCX) to extract text. After extraction, the text goes through the same NLP pipeline for skill analysis.
+
+Q2. How does your system handle multiple resumes at the same time?  
+A2. Flask processes each request separately. Resumes are stored in the database, and results are generated individually. Recruiters can then view all candidate scores together on the dashboard.
+
+Q3. What if a resume has skills written in different ways (e.g., “C++ Developer” vs “Programming in C++”)?  
+A3. NLP preprocessing (tokenization, lemmatization) normalizes words, so similar terms are recognized. This reduces mismatch and improves accuracy in skill extraction.
+
+Q4. How does the recruiter get the final output?  
+A4. The backend generates a structured report (PDF) with match scores and skill gaps. This is displayed on the recruiter dashboard and can be downloaded for reference.
+
+Q5. What role does SQLAlchemy ORM play in your project?  
+A5. SQLAlchemy acts as a bridge between Flask and the MySQL database. It makes database operations easier by letting us use Python code instead of writing raw SQL queries.
+
+Q6. How does your project ensure data security for resumes?  
+A6. Resumes are stored in the database securely, and only authorized recruiters can access candidate data through the dashboard. File uploads are validated to prevent malicious inputs.
+
+Q7. What is the advantage of generating PDF reports?  
+A7. PDF reports give recruiters a professional, portable format to review candidate scores and skill gaps offline, making the system more practical for real hiring scenarios

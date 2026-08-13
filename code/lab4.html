@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html ng-app="labApp">
+<head>
+  <title>Lab 5 - AngularJS Stylish Demo</title>
+  <script src="https://ajax.googleapis.com/ajax/libs/angularjs/1.8.2/angular.min.js"></script>
+  <style>
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      background: linear-gradient(135deg, #667eea, #764ba2);
+      margin: 0;
+      padding: 40px;
+      color: #333;
+    }
+    h2 {
+      text-align: center;
+      color: #fff;
+      margin-bottom: 25px;
+    }
+    .dashboard {
+      max-width: 700px;
+      margin: auto;
+      background: #fff;
+      padding: 25px;
+      border-radius: 15px;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.2);
+    }
+    .student-card {
+      background: linear-gradient(135deg, #43cea2, #185a9d);
+      color: #fff;
+      padding: 15px;
+      margin: 12px 0;
+      border-radius: 12px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+      transition: transform 0.2s ease;
+    }
+    .student-card:hover { transform: translateY(-5px); }
+    .highlight { font-weight: bold; }
+    input {
+      padding: 10px;
+      margin: 8px 5px;
+      border-radius: 8px;
+      border: 2px solid #ddd;
+      outline: none;
+      transition: border-color 0.3s;
+    }
+    input:focus { border-color: #667eea; }
+    button {
+      padding: 10px 18px;
+      border: none;
+      border-radius: 8px;
+      background: linear-gradient(135deg, #ff7e5f, #feb47b);
+      color: #fff;
+      font-weight: bold;
+      cursor: pointer;
+      transition: transform 0.2s ease;
+    }
+    button:hover { transform: scale(1.05); }
+    .avg-box {
+      margin-top: 20px;
+      text-align: center;
+      font-size: 18px;
+      color: #444;
+    }
+  </style>
+</head>
+<body ng-controller="StudentController">
+
+  <h2>🎓 Student Marks Dashboard</h2>
+
+  <div class="dashboard">
+    <!-- Expression + Scope -->
+    <p><strong>Total Students:</strong> {{ students.length }}</p>
+
+    <!-- Directive: ng-repeat + Filter -->
+    <div class="student-card" ng-repeat="s in students | orderBy:'-marks'">
+      <p>Name: <span class="highlight">{{ s.name | uppercase }}</span></p>
+      <p>Marks: {{ s.marks }}</p>
+    </div>
+
+    <!-- Directive: ng-model + ng-click -->
+    <h3>Add New Student</h3>
+    <input type="text" ng-model="newName" placeholder="Name">
+    <input type="number" ng-model="newMarks" placeholder="Marks">
+    <button ng-click="addStudent()">➕ Add Student</button>
+
+    <!-- Custom Filter Example -->
+    <div class="avg-box">
+      <h3>Average Marks</h3>
+      <p>{{ students | avgMarks }}</p>
+    </div>
+  </div>
+
+  <script>
+    // Module
+    var app = angular.module("labApp", []);
+
+    // Controller (MVC)
+    app.controller("StudentController", function($scope) {
+      $scope.students = [
+        {name: "Alice", marks: 85},
+        {name: "Bob", marks: 72},
+        {name: "Charlie", marks: 90}
+      ];
+
+      $scope.addStudent = function() {
+        if($scope.newName && $scope.newMarks) {
+          $scope.students.push({name: $scope.newName, marks: $scope.newMarks});
+          $scope.newName = "";
+          $scope.newMarks = "";
+        }
+      };
+    });
+
+    // Custom Filter
+    app.filter("avgMarks", function() {
+      return function(data) {
+        if(!angular.isArray(data)) return 0;
+        var total = 0;
+        data.forEach(function(item){ total += item.marks; });
+        return (total / data.length).toFixed(2);
+      };
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Student Academic Dashboard</title>
+ <style>
+  body {
+	 font-family: Arial, sans-serif;
+	 margin:0; 
+	background:#fdfdfd;
+ }
+  header, nav, section, footer { 
+	padding:15px;
+ }
+  header {
+	 background:#008080;
+	 color:white;
+	 text-align:center; 
+}
+  
+  nav {
+    background:#ff6f61;
+    display:flex;              
+    justify-content:space-around; 
+    align-items:center;
+  }
+  nav a {
+    color:white;
+    text-decoration:none;
+    font-weight:bold;
+    padding:10px;
+    flex:1;                    
+    text-align:center;
+  }
+  nav a:hover {
+    background:#ff8a75;        
+    border-radius:5px;
+  }
+
+  section {
+ 	margin:20px; 
+	background:#f9f9f9;
+ 	padding:20px;
+ 	border-radius:8px; 
+}
+  table { 
+	width:100%; 
+	border-collapse:collapse; 
+	margin-top:10px; 
+}
+  th, td {
+	 border:1px solid #ccc;
+	 padding:8px;
+	 text-align:center; 
+ }
+  caption {
+	 font-weight:bold; 
+	margin-bottom:5px; 
+	color:#008080;
+ }
+  ul {
+	 list-style-type:square;
+ }
+  dl dt {
+	 font-weight:bold;
+	 color:#ff6f61; 
+}
+  dl dd {
+	 margin-bottom:10px; 
+}
+  figure { 
+	text-align:center;
+ }
+  footer {
+	 background:#008080; 
+	color:white; 
+	text-align:center; 
+}
+  .highlight { 
+	background:#ffe082; 
+}
+</style>
+
+
+</head>
+<body>
+
+<header>
+  <h1>Student Academic Dashboard</h1>
+</header>
+
+<nav>
+  <a href="#">Home</a>
+  <a href="#">Courses</a>
+  <a href="#">Grades</a>
+  <a href="#">Attendance</a>
+  <a href="#">Profile</a>
+</nav>
+
+<section>
+  <h2>Profile Information</h2>
+  <figure>
+    <img src="C:\Users\NIDHISHA\Downloads\img" alt="Student Photo" width="150">
+    <figcaption>John Doe - Roll No: 12345</figcaption>
+  </figure>
+  <p><strong>Course:</strong> B.Tech Computer Science</p>
+  <p><em>Year:</em> 3rd Year</p>
+  <p><mark class="highlight">Scholarship Holder</mark></p>
+</section>
+
+<section>
+  <h2>Academic Performance</h2>
+  <table>
+    <caption>Grades Summary</caption>
+    <thead>
+      <tr><th>Subject</th><th>Grade</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>Database Systems</td><td>A</td></tr>
+      <tr><td>Web Development</td><td>B+</td></tr>
+      <tr><td>C Programming</td><td>A-</td></tr>
+    </tbody>
+    <tfoot>
+      <tr><td colspan="2">Overall GPA: 3.8</td></tr>
+    </tfoot>
+  </table>
+</section>
+
+<section>
+  <h2>Attendance</h2>
+  <ul>
+    <li>Database Systems: 80%</li>
+    <li>Web Development: 70%</li>
+    <li>C Programming: 90%</li>
+  </ul>
+</section>
+
+<section>
+  <h2>Notifications</h2>
+  <dl>
+    <dt>Exam</dt>
+    <dd>Database Exam - 25th April</dd>
+    <dt>Project</dt>
+    <dd>Web Dev Project Submission - 30th April</dd>
+    <dt>Interview</dt>
+    <dd>Scholarship Interview - 5th May</dd>
+  </dl>
+</section>
+
+<section>
+  <h2>Feedback Form</h2>
+  <form>
+    <label for="name">Name:</label>
+    <input type="text" id="name" placeholder="Enter your name"><br><br>
+
+    <label>Gender:</label>
+    <input type="radio" name="gender" value="male"> Male
+    <input type="radio" name="gender" value="female"> Female<br><br>
+
+    <label>Interests:</label>
+    <input type="checkbox" value="sports"> Sports
+    <input type="checkbox" value="music"> Music
+    <input type="checkbox" value="coding"> Coding<br><br>
+
+    <label for="course">Course:</label>
+    <select id="course">
+      <option>Database Systems</option>
+      <option>Web Development</option>
+      <option>C Programming</option>
+    </select><br><br>
+
+    <label for="feedback">Feedback:</label><br>
+    <textarea id="feedback" rows="4" cols="40"></textarea><br><br>
+
+    <input type="submit" value="Submit">
+  </form>
+</section>
+
+<section>
+  <h2>Multimedia</h2>
+  <audio controls>
+    <source src=https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3 type="audio/mpeg">
+    Your browser does not support audio.
+  </audio>
+  <br><br>
+  <video width="320" height="240" controls>
+    <source src=https://www.w3schools.com/html/mov_bbb.mp4 type="video/mp4">
+    Your browser does not support video.
+  </video>
+</section>
+
+<section>
+  <h2>Campus Map</h2>
+  <img src="C:\Users\NIDHISHA\Downloads\jss.jpg" alt="Campus Map" usemap="#campusmap" width="400">
+  <map name="campusmap">
+    <area shape="rect" coords="34,44,270,350" href="library.html" alt="Library">
+    <area shape="circle" coords="337,300,44" href="canteen.html" alt="Canteen">
+  </map>
+</section>
+
+<section>
+  <h2>External Resources</h2>
+  <iframe src="https://www.wikipedia.org" width="400" height="200"></iframe>
+</section>
+
+<footer>
+  <p>&copy; 2026 Student Dashboard | Designed with HTML5</p>
+</footer>
+
+</body>
+</html>
